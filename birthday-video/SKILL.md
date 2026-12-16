@@ -21,6 +21,7 @@ Environments are described in the repo's SETUP.md: **face** (faces, prep, render
 ## The process
 Follow the steps in order; each has a reference file with details. Ask the user before moving to the next step only where marked ✋.
 
+0. **Check setup, in parallel with step 1.** Look for the environments (default `~/.venvs/bv-face`, `~/.venvs/bv-audio`). If missing, install them in the background following the repo's SETUP.md and run the synthetic demo (`make_demo.py`) once. The **clean** environment can wait until step 6.
 1. **Intake interview** ✋ (references/intake.md). One message with a short list of questions: whose celebration, the date and the event, the song, length, tone, hard rules (words to avoid, no years, what opens and what ends the film), captions language, who gives feedback. Record the answers in NOTES.md.
 2. **Gather material** (references/gathering.md). Tell the user exactly what to download and where to put it: shared Drive folders, Google Photos (name the face group first), phone backups as zip files (scan them in place, no need to unzip 25 GB), WhatsApp media, old videos (an earlier party film is gold: old voices), scanned albums. Inventory with `sheet.py` contact sheets and a short NOTES.md section per source.
 3. **Map the people and the time** (references/mapping.md).

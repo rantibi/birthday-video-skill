@@ -1,5 +1,8 @@
 # Setup
 
+**Minimum to start:** link the skill (see "Install the skill" below) and create the `bv-face` environment.
+`bv-audio` is needed at the style and music step, `bv-clean` only for old voices. Claude can install them for you.
+
 Tested on macOS (Apple Silicon) with Homebrew. Linux works the same with your package manager.
 Everything runs on the CPU; no GPU or cloud service is needed.
 
@@ -62,7 +65,6 @@ BV=~/projects/birthday-video-skill/birthday-video/scripts
 cd ~/bv-demo/work
 ~/.venvs/bv-audio/bin/python $BV/beats.py ../audio/song.wav
 ~/.venvs/bv-face/bin/python $BV/prep.py picks.tsv
-~/.venvs/bv-face/bin/python $BV/render.py timeline1.txt demo.mp4
 BV_PY=~/.venvs/bv-face/bin/python bash $BV/release.sh 1 "first demo"   # render + 3 exports + versions/v1 + git tag
 ```
 The placeholders have no faces, so this checks every step except face matching itself
