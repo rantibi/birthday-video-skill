@@ -1,0 +1,7 @@
+# Environment 1: faces + photo prep + rendering  (Python 3.11 to 3.13 tested with 3.13)
+insightface>=0.7.3
+onnxruntime>=1.17
+opencv-python-headless>=4.9
+numpy>=1.26
+pillow>=10.0        # must be built with libraqm for RTL text: python -c "from PIL import features; print(features.check('raqm'))"
+pillow-heif>=0.16   # iPhone HEIC photos

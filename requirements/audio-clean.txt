@@ -1,0 +1,8 @@
+# Environment 3 (optional): cleaning an old voice recording. Python 3.11.
+# Tested combination (Dec 2026): Python 3.11, torch 2.5.1, deepfilternet 0.5.6, audio-separator, demucs.
+# Demucs is run with -d cpu (it fails on Apple's MPS backend with this torch).
+torch==2.5.1
+torchaudio==2.5.1
+deepfilternet==0.5.6
+audio-separator[cpu]>=0.30
+demucs>=4.0

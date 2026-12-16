@@ -1,0 +1,15 @@
+# personal drafts and any media never go in this repo
+linkedin-post.md
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.flac
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.npy
+*.tsv
+__pycache__/
+.DS_Store
