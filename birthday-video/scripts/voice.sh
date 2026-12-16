@@ -38,10 +38,21 @@ else
   echo "(set BV_CLEAN_PY to also build the cleaned variants B and C)"
 fi
 
+# old recordings often peak at 0 dB and click when the talk starts: bring every variant's peak down to -1 dB
+for F in src vocals clean; do
+  [ -f "$OUT/$F.wav" ] || continue
+  PK=$(ffmpeg -v info -i "$OUT/$F.wav" -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-*[0-9.]*\) dB.*/\1/p')
+  if [ -n "$PK" ] && python3 -c "import sys; sys.exit(0 if float('$PK') > -1 else 1)"; then
+    G=$(python3 -c "print(round(-1 - float('$PK'), 2))")
+    ffmpeg -y -v error -i "$OUT/$F.wav" -af "volume=${G}dB" "$OUT/$F.tmp.wav" && mv "$OUT/$F.tmp.wav" "$OUT/$F.wav"
+    echo "$F.wav: peak $PK dB -> -1 dB"
+  fi
+done
+
 if command -v whisper-cli >/dev/null && [ -n "${WHISPER_MODEL:-}" ]; then
   ffmpeg -y -v error -i "$OUT/src.wav" -ar 16000 -ac 1 "$OUT/w16.wav"
   # A prompt with the names and words you expect improves old, noisy speech a lot.
-  whisper-cli -m "$WHISPER_MODEL" -l "$LANG_" -ml 42 ${PROMPT:+--prompt "$PROMPT"} -f "$OUT/w16.wav" -osrt -of "$OUT/src" > "$OUT/whisper.log" 2>&1
+  whisper-cli -m "$WHISPER_MODEL" -l "$LANG_" -ml 42 -sow ${PROMPT:+--prompt "$PROMPT"} -f "$OUT/w16.wav" -osrt -of "$OUT/src" > "$OUT/whisper.log" 2>&1
   echo "subtitles: $OUT/src.srt  (have a family member correct it: old recordings are hard for any model)"
 else
   echo "(install whisper-cli and set WHISPER_MODEL to get subtitles)"

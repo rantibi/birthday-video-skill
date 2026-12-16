@@ -46,6 +46,7 @@ but the tools are part of the workflow for comparing.
 |---|---|---|---|
 | whisper.cpp (`whisper-cli`) | speech to subtitles, locally | MIT | https://github.com/ggml-org/whisper.cpp |
 | OpenAI Whisper `large-v3-turbo` weights (ggml conversion) | the speech model | MIT (code and weights) | https://github.com/openai/whisper |
+| gdown (optional) | downloading shared Google Drive links in `fetch.sh` | MIT | https://github.com/wkentaro/gdown |
 
 ## Fonts (bundled in `birthday-video/assets/fonts/`, unmodified)
 

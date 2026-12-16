@@ -35,9 +35,19 @@ The explanations at the right of each example line are for reading only: real li
 0 talk ../raw/party/clip.mp4 61.0 30.0 crop=400,200,1120,630 sub=talk/story.srt label=A_story audio=talk/src.wav
 // comment lines start with //
 ```
+- Paths with spaces: put them in double quotes (`4 vid "../raw/party film/clip.mp4" 12.5`), or symlink the file
+  into `work/` under a short name.
+- Prepared photos are 2112x1188; `crop=` on `hero` is in fractions of that (x0,y0,x1,y1). For `vid`/`talk`
+  clips `crop=x,y,w,h` is in the clip's own pixels: grab a frame (`ffmpeg -ss 90 -i clip.mp4 -frames:v 1 f.jpg`),
+  look at it and read the box.
 - `talk` items have length 0 beats: the song stops (1 s fade), the clip plays for its duration with its own sound
   (`audio=` replaces it, e.g. a chosen cleaned or original wav), subtitles from `sub=`, then the song resumes.
 - A photo can appear twice (e.g. as the opening hero and again in its chronological place).
+- The beat budget: the song gives `last beat − start_beat` beats. A photo takes 2 to 4, a grid 6, a chapter card 4,
+  the opening 8. 160 photos at 4 beats will not fit in a 4-minute song: shorten single photos in dense chapters,
+  use more grids, or cut picks. `render.py` warns when the timeline runs past the end of the song.
+- `scripts/build_tl.py` is a starting builder: copy it to `work/build_tl1.py`, edit its PLAN (opening, chapters,
+  talks, ending). It fits the photos to the budget and stops with "cut about N photos" when they cannot fit.
 - Keep the timeline in a small Python builder (`build_tlN.py`) when it grows: chapters as lists, easy to reorder,
   and comments with the feedback each change answers.
 

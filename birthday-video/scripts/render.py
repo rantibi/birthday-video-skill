@@ -14,7 +14,7 @@ Timeline lines (one item per line, durations in beats of the song):
   // comment
 Keys refer to prep/meta.tsv rows written by prep.py.
 """
-import sys, os, json, random, re, subprocess, numpy as np, cv2
+import sys, os, json, random, re, subprocess, numpy as np, cv2, shlex
 from PIL import Image, ImageOps, ImageEnhance, ImageDraw, ImageFont, ImageFilter
 import pillow_heif
 pillow_heif.register_heif_opener()
@@ -202,7 +202,7 @@ for line in open(sys.argv[1]):
     if not line or line.startswith("//"): continue
     if line.startswith("#title"):
         pend = line[7:].split("|"); continue
-    p = line.split()
+    p = shlex.split(line) if '"' in line else line.split()   # "quoted paths" may contain spaces
     items.append(dict(nb=float(p[0]), kind=p[1], args=p[2:], title=pend)); pend = None
 
 bi, song_f = float(START_BEAT), 0   # song_f: frames of song consumed so far
@@ -222,6 +222,9 @@ for it in items:
     f_end = round((t_end - (0 if last else CUT_LEAD) - AUDIO_START) * FPS)
     it["n"] = max(1, f_end - song_f); song_f = f_end
 audio.append(("song", seg_start, song_f))
+if bi > len(beats) - 1:
+    print(f"warning: the timeline ends on beat {bi:.0f} but the song has {len(beats)} beats: the last items play "
+          "after the music ends. Shorten or remove items.", flush=True)
 total_f = song_f + sum(a[3] for a in audio if a[0] == "talk")
 total = total_f / FPS
 print(f"{len(items)} items, {total:.1f}s, song {song_f / FPS:.1f}s", flush=True)

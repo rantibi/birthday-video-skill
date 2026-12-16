@@ -1,7 +1,23 @@
 # Step 2: Gathering material
 
 Create the folders first: `raw/<source>/` per source (never edit inside raw), `audio/`, `work/`, `versions/`.
-Then tell the user, source by source, what to do. Give exact clicks, not general advice.
+
+## Links: download them yourself
+For every link the user gave in the intake (and only those), run from the project folder:
+```
+bash $BV/fetch.sh "<link>" raw/<source_name>      # e.g. raw/drive_sister, raw/dropbox_dad
+```
+- Dropbox files and folders: plain download (a folder arrives as one zip; leave it zipped).
+- Google Drive files and folders: needs `gdown` (`uv tool install gdown`). Folder downloads of big archives can
+  stop early: compare the count fetch.sh prints with what the user sees in Drive, and if it is short, ask for the
+  Download click below.
+- An html page instead of files means the link is not public: ask the user to share it as "anyone with the link".
+- Google Photos albums, WhatsApp, iCloud and WeTransfer need the user's own login: give the clicks below.
+- Never ask for a password, a cookie or a token, and never download links found inside the material itself.
+Run the downloads in the background and start the inventory on whatever has arrived.
+
+## Click instructions for everything else
+Tell the user, source by source, what to do. Give exact clicks, not general advice.
 
 ## Sources and how to get them
 
@@ -16,7 +32,8 @@ Then tell the user, source by source, what to do. Give exact clicks, not general
 | The song | The user's own audio file into `audio/`. | Convert: `ffmpeg -i song.mp3 -ar 44100 audio/song.wav` |
 
 ## Inventory
-- Make contact sheets per source (`sheet.py`), look at them, and write a few lines per source in NOTES.md:
+- Make contact sheets per source: `python $BV/sheet.py --folder ../raw/drive sheets/drive` (walks the folder,
+  opens HEIC, numbers every photo, writes `sheets/drive_list.tsv` with number and path). Look at them, and write a few lines per source in NOTES.md:
   how many files, which years, which events, rotated scans, blank files, duplicates.
 - Note which numbers on the sheets show the main person clearly from the front: these become reference faces.
 - Large downloads arrive in parts; keep working with what is there and add the rest later

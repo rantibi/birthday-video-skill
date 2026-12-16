@@ -31,9 +31,14 @@ uv venv -p 3.11 ~/.venvs/bv-clean  && uv pip install --python ~/.venvs/bv-clean/
 
 | Environment | For | Main packages |
 |---|---|---|
-| `bv-face` | faces.py, review_sheet.py, prep.py, checks.py, cluster.py, sheet.py, render.py, make_demo.py | insightface, onnxruntime, opencv, numpy, Pillow, pillow-heif |
+| `bv-face` | faces.py, review_sheet.py, prep.py, checks.py, cluster.py, sheet.py, build_tl.py, render.py, make_demo.py | insightface, onnxruntime, opencv, numpy, Pillow, pillow-heif |
 | `bv-audio` | beats.py | librosa |
 | `bv-clean` (optional) | voice.sh (`BV_CLEAN_PY=~/.venvs/bv-clean/bin/python`) | demucs, audio-separator, DeepFilterNet, torch 2.5 |
+
+`who.py` and `fetch.sh` need only the system python3. To let Claude download shared Google Drive links:
+```bash
+uv tool install gdown
+```
 
 Check right-to-left support:
 ```bash

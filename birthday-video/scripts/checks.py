@@ -5,7 +5,11 @@ Quality checks before building a timeline:
                small faces (< 0.06 of the width) and faces touching the edge are weak picks
   dups.tsv   : pairs of near-identical pictures (bursts, the same print scanned twice)
   undated.tsv: pictures with no date: ask the family for at least the decade, put it in dates_manual.tsv
+  look.tsv   : pictures to open and judge by eye: a weak face match (often a scan still lying sideways, or the
+               wrong person) or a tiny face (a group photo where the person is a dot)
+  --dup 0.9  : similarity for dups.tsv (0.9 finds real duplicates; 0.75 also lists merely similar photos)
 """
+import sys
 import os, numpy as np, cv2
 from PIL import Image, ImageOps
 import pillow_heif
@@ -22,7 +26,8 @@ for l in open("prep/meta.tsv"):
     if l.strip():
         k, d, rot, mode, sc, p = l.rstrip("\n").split("\t")
         meta[k] = (d, p, int(rot))
-out = open("checks.tsv", "w"); embs = {}
+DUP = float(sys.argv[sys.argv.index("--dup") + 1]) if "--dup" in sys.argv else 0.9
+out = open("checks.tsv", "w"); embs = {}; look = []
 for k, (d, p, rot) in meta.items():
     im = ImageOps.exif_transpose(Image.open(p)).convert("RGB")
     if rot:
@@ -40,6 +45,12 @@ for k, (d, p, rot) in meta.items():
         fw, edge = 0, 0
     g = np.asarray(im.convert("L").resize((24, 24)), np.float32).ravel(); g = (g - g.mean()) / (g.std() + 1e-6)
     embs[k] = g / np.linalg.norm(g)
+    if not best:
+        look.append((k, "no face found: sideways scan, or a photo without the person?"))
+    elif R is not None and best[0] < 0.3:
+        look.append((k, f"weak face match {best[0]:.2f}: sideways scan or another person?"))
+    elif fw < 0.03:
+        look.append((k, f"tiny face ({fw:.1%} of the width)"))
     out.write(f"{k}\t{d}\t{best[0] if best else 0:.2f}\t{fw:.3f}\t{edge:.2f}\t{im.width / im.height:.2f}\n")
 out.close()
 ks = list(embs); M = np.array([embs[k] for k in ks]); S = M @ M.T
@@ -47,8 +58,9 @@ n = 0
 with open("dups.tsv", "w") as o:
     for i in range(len(ks)):
         for j in range(i + 1, len(ks)):
-            if S[i, j] > 0.75:
+            if S[i, j] > DUP:
                 o.write(f"{ks[i]}\t{ks[j]}\t{S[i, j]:.2f}\n"); n += 1
 und = [k for k, v in meta.items() if not v[0]]
 open("undated.tsv", "w").write("".join(f"{k}\t{meta[k][1]}\n" for k in und))
-print(f"{len(meta)} checked, {n} near-duplicate pairs, {len(und)} undated")
+open("look.tsv", "w").write("".join(f"{k}\t{why}\n" for k, why in look))
+print(f"{len(meta)} checked, {n} near-duplicate pairs, {len(und)} undated, {len(look)} to look at (look.tsv)")

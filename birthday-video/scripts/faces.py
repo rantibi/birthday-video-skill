@@ -3,15 +3,18 @@
 ref  : faces.py ref <img> [<img> ...]
        Builds subject_ref.npy from the largest face in each reference image (use 4 to 10 clear photos
        from different ages). Prints how similar each reference is to the average.
-scan : faces.py scan <out.tsv> <folder-or-zip> [...] [--name-filter REGEX] [--min 0.45]
+scan : faces.py scan <out.tsv> <folder-zip-or-file> [...] [--name-filter REGEX] [--min 0.45]
        For every image (and one frame every 2 s of every video) writes the best similarity to the subject:
        score \t seconds_into_video \t faces_found \t face_width_fraction \t path   (zip members: zip::member)
        Zip archives (e.g. phone "Camera Uploads" exports) are read in place, nothing is extracted.
        Rows under --min are not written for zip members (there are usually tens of thousands).
+       A photo with no upright face (or a weak one, for names matching scan_patterns in project.json) is tried
+       turned 90 degrees both ways: album scans often lie sideways.
+       Speed: about 1 to 2 photos a second on a laptop CPU; run big archives in the background.
 
 subject_ref.npy is biometric data of a real person: keep it on your machine, never commit or upload it.
 """
-import sys, os, io, re, zipfile, argparse, numpy as np, cv2
+import sys, os, io, re, json, zipfile, argparse, numpy as np, cv2
 from PIL import Image, ImageOps
 import pillow_heif
 
@@ -21,6 +24,8 @@ from insightface.app import FaceAnalysis
 IMG = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"}
 VID = {".mp4", ".mov", ".avi", ".3gp", ".m4v"}
 REF = os.environ.get("BV_REF", "subject_ref.npy")
+CFG = json.load(open("project.json")) if os.path.exists("project.json") else {}
+SCAN_PAT = re.compile("|".join(CFG.get("scan_patterns", ["scan", "PHOTO"])), re.I)
 
 app = FaceAnalysis(name="buffalo_l", providers=["CPUExecutionProvider"], allowed_modules=["detection", "recognition"])
 app.prepare(ctx_id=-1, det_size=(640, 640))
@@ -104,14 +109,26 @@ def cmd_scan(a):
                 if s >= a.min:
                     write(s, 0, nf, fw, f"{root}::{n}")
             continue
-        for dp, _, fns in os.walk(root):
+        if os.path.isfile(root):
+            walk = [(os.path.dirname(root), None, [os.path.basename(root)])]
+        elif os.path.isdir(root):
+            walk = os.walk(root, followlinks=True)
+        else:
+            print("not a folder, zip or file, skipped:", root); continue
+        for dp, _, fns in walk:
             for fn in sorted(fns):
                 p, ext = os.path.join(dp, fn), os.path.splitext(fn)[1].lower()
                 if flt and not flt.search(fn):
                     continue
                 try:
                     if ext in IMG:
-                        s, fw, nf = best_match(to_bgr(Image.open(p)), R)
+                        bgr = to_bgr(Image.open(p))
+                        s, fw, nf = best_match(bgr, R)
+                        if nf == 0 or (s < 0.3 and SCAN_PAT.search(fn)):   # sideways album scans: try a quarter turn each way
+                            for rot in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
+                                r = best_match(cv2.rotate(bgr, rot), R)
+                                if r[0] > s:
+                                    s, fw, nf = r
                         write(s, 0, nf, fw, p)
                     elif ext in VID:
                         best = (-1.0, 0.0, 0, 0)

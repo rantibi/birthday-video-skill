@@ -1,4 +1,4 @@
-# Step 5: Versions and the feedback loop
+# Step 6: Versions and the feedback loop
 
 ## Every version is kept
 `release.sh N "message"` does it all:
@@ -13,7 +13,11 @@ Never overwrite a released version; a fix is a new number. Name versions in the 
 (e.g. a Hebrew file name for the WhatsApp copy).
 
 ## Taking feedback
-- Send the WhatsApp file (fast to download) and ask for notes with timestamps.
+- Send the WhatsApp file (fast to download) and ask for notes with timestamps or names.
+- Find what a note means before you change anything:
+  - "at 1:12" → `python $BV/who.py at N 1:12` (the item on screen at that film time, talks counted, and who is in it)
+  - "a photo with Dana instead" → `python $BV/who.py photos Dana`, then `who.py in N Dana` for where Dana already is
+  - "too much of X / not enough of Y" → `who.py in N X` counts X's appearances
 - Write every note into NOTES.md under the version, then answer with the list of changes you will make.
 - Typical notes and how to act:
   - "The opening is slow / gloomy" → start on a later beat, open on a recent smiling photo.

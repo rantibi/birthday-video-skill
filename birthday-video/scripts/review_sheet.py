@@ -1,11 +1,16 @@
-"""review_sheet.py <scan.tsv> <min_score> <outdir> [--cols 6 --rows 5]
+"""review_sheet.py <scan.tsv> <min_score> <outdir> [--per-burst MIN] [--min-width F] [--cols 6 --rows 5]
 
 Turns face-scan hits into numbered review tiles: the whole photo next to a close crop of the subject's face,
 so a human can judge the expression (not just "she is in it"), then packs them into contact sheets.
 Writes outdir/NNN.jpg tiles, outdir/map.tsv (number, score, path) and outdir/sheet_XX.jpg.
 Zip members (zip::member) are read in place.
+When the hits run into the thousands (an archive that is mostly of the person), thin them first:
+  --per-burst 5   keeps only the best photo of each burst: photos taken less than 5 minutes apart (by EXIF time,
+                  else a date-time in the file name) are one burst; best = score x face size. Undated photos all stay.
+  --min-width 0.04  drops hits where the face is narrower than 4% of the photo (too small to show).
 """
-import sys, os, io, zipfile, argparse, numpy as np, cv2
+import sys, os, io, re, zipfile, argparse, numpy as np, cv2
+from datetime import datetime
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 import pillow_heif
 
@@ -16,6 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "assets", "fonts", "VarelaRound-Regular.ttf")
 ap = argparse.ArgumentParser()
 ap.add_argument("scan"); ap.add_argument("min", type=float); ap.add_argument("out")
+ap.add_argument("--per-burst", type=float, default=0, help="minutes: keep the best photo per burst")
+ap.add_argument("--min-width", type=float, default=0, help="smallest face width, as a fraction of the photo")
 ap.add_argument("--cols", type=int, default=6); ap.add_argument("--rows", type=int, default=5)
 a = ap.parse_args()
 
@@ -34,7 +41,39 @@ def open_any(p):
 
 os.makedirs(a.out, exist_ok=True)
 rows = [l.rstrip("\n").split("\t") for l in open(a.scan) if l.strip()]
-rows = [r for r in rows if float(r[0]) >= a.min and r[4].lower().endswith(IMG)]
+rows = [r for r in rows if float(r[0]) >= a.min and r[4].lower().endswith(IMG) and float(r[3]) >= a.min_width]
+
+
+def taken(p):
+    try:
+        ex = open_any(p).getexif()
+        d = ex.get_ifd(0x8769).get(36867) or ex.get(306)
+        if d:
+            return datetime.strptime(d[:19], "%Y:%m:%d %H:%M:%S")
+    except Exception:
+        pass
+    m = re.search(r"((?:19|20)\d\d)[-_]?(\d\d)[-_]?(\d\d)[-_ T]?(\d\d)?[-_.:]?(\d\d)?", os.path.basename(p.split("::")[-1]))
+    try:
+        return datetime(int(m[1]), int(m[2]), int(m[3]), int(m[4] or 0), int(m[5] or 0)) if m else None
+    except ValueError:
+        return None
+
+
+if a.per_burst:
+    n0 = len(rows)
+    dated = sorted(((taken(r[4]), r) for r in rows), key=lambda x: (x[0] is None, x[0] or datetime.min))
+    keep, burst, last = [], [], None
+    best = lambda b: max(b, key=lambda r: float(r[0]) * float(r[3]) ** 0.5)
+    for t, r in dated:
+        if t is None:
+            keep.append(r); continue
+        if burst and (t - last).total_seconds() > a.per_burst * 60:
+            keep.append(best(burst)); burst = []
+        burst.append(r); last = t
+    if burst:
+        keep.append(best(burst))
+    rows = keep
+    print(f"{n0} hits -> {len(rows)} after keeping the best per {a.per_burst:g}-minute burst")
 m = open(os.path.join(a.out, "map.tsv"), "w")
 tiles = []
 for i, r in enumerate(sorted(rows, key=lambda r: r[4]), 1):

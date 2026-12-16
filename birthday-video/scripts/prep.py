@@ -1,4 +1,4 @@
-"""prep.py <picks.tsv> [outdir=prep]
+"""prep.py <picks.tsv> [outdir=prep] [--redate] [--redo KEY ...]
 
 picks.tsv: tag \t id \t path    (tag groups the source, e.g. old / phone / party; key = tag_id)
 For every chosen picture:
@@ -10,6 +10,8 @@ For every chosen picture:
     soft blurred backdrop
 Writes outdir/<key>.jpg and appends outdir/meta.tsv: key \t date \t rotation \t mode \t face_score \t path
 Already prepared keys are skipped, so it is safe to run again after adding picks.
+  --redate       after editing dates_manual.tsv: rewrites the dates in meta.tsv, keeps the images
+  --redo K1 K2   prepares those keys again (e.g. after pointing picks.tsv at a straightened copy in fixed/)
 dates_manual.tsv (optional): key-or-filename \t YYYY or YYYY-MM or YYYY-MM-DD  (for scans of old prints)
 Works without subject_ref.npy (then it centres on the largest face).
 """
@@ -73,12 +75,32 @@ def date_of(key, p, im):
     return f"{m[1]}-{m[2]}-{m[3]}" if m else ""
 
 
-if len(sys.argv) < 2:
+args = sys.argv[1:]
+redate = "--redate" in args
+redo = set(args[args.index("--redo") + 1:]) if "--redo" in args else set()
+pos = [x for x in args[:args.index("--redo")] if "--redo" in args] if "--redo" in args else args
+pos = [x for x in pos if x != "--redate"]
+if not pos:
     sys.exit(__doc__)
-rows = [l.rstrip("\n").split("\t") for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
-out = sys.argv[2] if len(sys.argv) > 2 else "prep"
+rows = [l.rstrip("\n").split("\t") for l in open(pos[0]) if l.strip() and not l.startswith("#")]
+out = pos[1] if len(pos) > 1 else "prep"
 os.makedirs(out, exist_ok=True)
-meta = open(os.path.join(out, "meta.tsv"), "a")
+mp = os.path.join(out, "meta.tsv")
+if (redo or redate) and os.path.exists(mp):
+    kept = []
+    for l in open(mp):
+        f = l.rstrip("\n").split("\t")
+        if f[0] in redo:
+            if os.path.exists(os.path.join(out, f[0] + ".jpg")):
+                os.remove(os.path.join(out, f[0] + ".jpg"))
+            continue
+        base = os.path.basename(f[5].split("::")[-1])
+        if redate and (f[0] in MANUAL or base in MANUAL):
+            f[1] = MANUAL.get(f[0], MANUAL.get(base))
+        kept.append("\t".join(f) + "\n")
+    open(mp, "w").writelines(kept)
+    print(f"redo {len(redo)} keys" + (", dates refreshed from dates_manual.tsv" if redate else ""))
+meta = open(mp, "a")
 for tag, idn, p in rows:
     key = f"{tag}_{idn}"
     if os.path.exists(os.path.join(out, key + ".jpg")):
@@ -103,7 +125,7 @@ for tag, idn, p in rows:
     if scan:
         for r in (90, 180, 270):
             f = subject_face(small.rotate(r, expand=True))
-            if f and (face is None or f[0] + f[2] > face[0] + face[2] + 0.15):
+            if f and (face is None or f[0] > face[0] + 0.05 or (R is None and f[2] > face[2] + 0.15)):
                 rot, face = r, f
         if rot:
             im = im.rotate(rot, expand=True)

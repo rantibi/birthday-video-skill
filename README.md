@@ -2,7 +2,7 @@
 
 Turn a family's photo archive into a beat-synced film for a parent's 70th birthday, an anniversary or a farewell.
 Claude interviews you, tells you what to download, finds the guest of honour across thousands of photos by
-face, asks the family who is who, puts everything in date order, lets you pick a style, and renders version
+face, asks the family who is who and how they are related, puts everything in date order, lets you pick a style, and renders version
 after version until the family is happy.
 
 It grew out of one real project: a 70th birthday film for a mother, made with Claude Code over eleven versions
@@ -13,20 +13,22 @@ grandmother telling a story. This repository is the process and the code from th
 ## What the skill does
 1. **Intake interview**: who, when, which song, length, tone, hard rules (words to avoid, "no years on screen"),
    what opens and what ends the film, who gives feedback.
-2. **Gathering**: exact instructions for Google Drive / Google Photos / phone backup zips / WhatsApp / old videos /
+2. **Gathering**: downloads the shared links you give it (Dropbox, Google Drive), and exact instructions for Google Drive / Google Photos / phone backup zips / WhatsApp / old videos /
    scanned albums, and where to put each.
 3. **Mapping**: a reference face of the main person, a scan of every photo and video (zip archives read in place),
-   review sheets that show each candidate's face up close, a numbered **"who is who" sheet** for the family,
-   dates from EXIF, file names or the family's memory, strict chronological order.
-4. **Style and music**: a menu of looks (polaroids that drop in on the beat, side slides, full-screen push-ins,
+   review sheets that show each candidate's face up close, dates from EXIF, file names or the family's memory,
+   strict chronological order.
+4. **Who is who**: a numbered sheet of the faces for the family to name, with each person's relation, so
+   later notes can be given by name ("a photo with Dana instead", "what is on screen at 1:12").
+5. **Style and music**: a menu of looks (polaroids that drop in on the beat, side slides, full-screen push-ins,
    grids, scrapbook pages with drawn doodles, handwritten chapter cards and captions, video clips, a paused-song
    "talk" moment with subtitles) and a beat grid of your song, so every cut lands on a beat.
-5. **Render and review loop**: a timeline file, a renderer, three exports per version (1080p for the party
+6. **Render and review loop**: a timeline file, a renderer, three exports per version (1080p for the party
    screen, 720p for phones, ~15 MB for WhatsApp, all with a cover thumbnail), every version kept in
    `versions/vN` and tagged in git, feedback taken by timestamp.
-6. **Old voices** (optional): cut a story from an old video, compare the original with cleaned versions, get
+7. **Old voices** (optional): cut a story from an old video, compare the original with cleaned versions, get
    local Whisper subtitles, let the family choose by ear.
-7. **Lessons learned**: only flattering, natural photos of the main person; start on the rhythmic part of the
+8. **Lessons learned**: only flattering, natural photos of the main person; start on the rhythmic part of the
    song; open on a recent photo; break monotony; captions only when they mean something; and more in
    [`references/lessons.md`](birthday-video/references/lessons.md).
 
@@ -45,9 +47,10 @@ Right-to-left captions (Hebrew, Arabic) are supported; the bundled fonts cover L
 ```
 birthday-video/            the skill (copy or link it into ~/.claude/skills/)
   SKILL.md                 the process Claude follows
-  references/              intake, gathering, mapping, styles, timeline format, review loop, audio, lessons
-  scripts/                 faces.py · review_sheet.py · prep.py · checks.py · cluster.py · sheet.py
-                           beats.py · render.py · export.sh · release.sh · voice.sh · make_demo.py
+  references/              intake, gathering, mapping, people, styles, timeline format, review loop, audio, lessons
+  scripts/                 fetch.sh · faces.py · review_sheet.py · prep.py · checks.py · cluster.py · sheet.py
+                           who.py · beats.py · build_tl.py · render.py · export.sh · release.sh · voice.sh
+                           make_demo.py
   assets/fonts/            Amatic SC + Varela Round (SIL OFL 1.1)
 requirements/              one file per Python environment
 SETUP.md  CREDITS.md  LICENSE
@@ -78,8 +81,8 @@ Third-party tools and models keep their own licenses.
 ## בעברית
 
 סקיל עבור Claude Code שהופך ארכיון תמונות משפחתי לסרטון חגיגי שערוך לקצב של שיר: יום הולדת 70 להורה, יום נישואין, פרידה.
-Claude מראיין אתכם, מסביר מה להוריד ולאן לשים, מוצא את בעל או בעלת השמחה בין אלפי תמונות לפי זיהוי פנים,
-מכין דף "מי זה מי" שהמשפחה ממלאת, מסדר הכול לפי תאריך, מציע סגנונות (פולארואידים שנוחתים על הביט, דפי
+Claude מראיין אתכם, מוריד בעצמו את הקישורים ששלחתם ומסביר מה להוריד ידנית, מוצא את בעל או בעלת השמחה בין אלפי תמונות לפי זיהוי פנים,
+מכין דף "מי זה מי" שבו המשפחה כותבת שם וקרבה לכל פנים, כדי שאפשר יהיה לתת הערות לפי שם, מסדר הכול לפי תאריך, מציע סגנונות (פולארואידים שנוחתים על הביט, דפי
 אלבום עם ציורים, כיתוב בכתב יד, קטע וידאו ישן שבו סבתא מספרת סיפור) ומרנדר גרסה אחרי גרסה לפי ההערות שלכם.
 
 הכול רץ על המחשב שלכם בלבד. תמונות, פנים, שמות וקולות לא עולים לשום מקום. כיתוב בעברית מימין לשמאל נתמך,

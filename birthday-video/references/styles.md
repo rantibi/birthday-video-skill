@@ -1,4 +1,4 @@
-# Step 4: Style and music
+# Step 5: Style and music
 
 ## The style menu
 Show this list (in the user's language), then render short samples of 2 to 4 combinations on their real photos
@@ -34,6 +34,8 @@ Decide with the user, writing the decisions in project.json:
 - `start_beat`: where the film begins. Choose the first beat of the rhythmic part (look at the energy bars).
   If the song has a slow intro, start after it; the film then ends when the song does, or fades out earlier.
 - `flash_beats`: 2 to 5 section starts (from the section list) where a white flash marks a new part.
+  The flash shows only on a photo item (`img`, `grid`), never on a chapter card or a talk: land a full-screen
+  photo on each flash beat and put the chapter card just before it.
 - `kick_every` / `kick_offset`: which beats make the picture pulse (2 / 0 = every other beat, the usual kick).
 - Chapter landings: plan chapters so a `chap` card starts on a section start. Count beats: the timeline's
   durations are in beats, so the running total tells where each item lands (the renderer prints it).
