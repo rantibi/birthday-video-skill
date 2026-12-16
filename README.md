@@ -13,7 +13,7 @@ grandmother telling a story. This repository is the process and the code from th
 ## What the skill does
 1. **Intake interview**: who, when, which song, length, tone, hard rules (words to avoid, "no years on screen"),
    what opens and what ends the film, who gives feedback.
-2. **Gathering**: downloads the shared links you give it (Dropbox, Google Drive), and exact instructions for Google Drive / Google Photos / phone backup zips / WhatsApp / old videos /
+2. **Gathering**: tries to download the shared links you give it (Dropbox, Google Drive), and exact instructions for Google Drive / Google Photos / phone backup zips / WhatsApp / old videos /
    scanned albums, and where to put each.
 3. **Mapping**: a reference face of the main person, a scan of every photo and video (zip archives read in place),
    review sheets that show each candidate's face up close, dates from EXIF, file names or the family's memory,
@@ -81,7 +81,7 @@ Third-party tools and models keep their own licenses.
 ## בעברית
 
 סקיל עבור Claude Code שהופך ארכיון תמונות משפחתי לסרטון חגיגי שערוך לקצב של שיר: יום הולדת 70 להורה, יום נישואין, פרידה.
-Claude מראיין אתכם, מוריד בעצמו את הקישורים ששלחתם ומסביר מה להוריד ידנית, מוצא את בעל או בעלת השמחה בין אלפי תמונות לפי זיהוי פנים,
+Claude מראיין אתכם, מנסה להוריד בעצמו את הקישורים ששלחתם ומסביר מה להוריד ידנית, מוצא את בעל או בעלת השמחה בין אלפי תמונות לפי זיהוי פנים,
 מכין דף "מי זה מי" שבו המשפחה כותבת שם וקרבה לכל פנים, כדי שאפשר יהיה לתת הערות לפי שם, מסדר הכול לפי תאריך, מציע סגנונות (פולארואידים שנוחתים על הביט, דפי
 אלבום עם ציורים, כיתוב בכתב יד, קטע וידאו ישן שבו סבתא מספרת סיפור) ומרנדר גרסה אחרי גרסה לפי ההערות שלכם.
 

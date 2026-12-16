@@ -12,6 +12,7 @@ NAME=${BV_NAME:-$(python3 -c "import json;print(json.load(open('project.json')).
 V=../versions/v$N
 mkdir -p "$V"
 "$PY" "$HERE/render.py" "timeline$N.txt" "$V/raw.mp4" > "render_v$N.log" 2>&1 || { tail -20 "render_v$N.log"; exit 1; }
+grep '^warning' "render_v$N.log" || true
 bash "$HERE/export.sh" "$V/raw.mp4" "$V" "${NAME}_v$N"
 rm "$V/raw.mp4"
 cp "timeline$N.txt" "$HERE/render.py" "$V/"

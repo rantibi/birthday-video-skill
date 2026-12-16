@@ -14,7 +14,7 @@ Timeline lines (one item per line, durations in beats of the song):
   // comment
 Keys refer to prep/meta.tsv rows written by prep.py.
 """
-import sys, os, json, random, re, subprocess, numpy as np, cv2, shlex
+import sys, os, json, random, re, subprocess, numpy as np, cv2
 from PIL import Image, ImageOps, ImageEnhance, ImageDraw, ImageFont, ImageFilter
 import pillow_heif
 pillow_heif.register_heif_opener()
@@ -202,7 +202,7 @@ for line in open(sys.argv[1]):
     if not line or line.startswith("//"): continue
     if line.startswith("#title"):
         pend = line[7:].split("|"); continue
-    p = shlex.split(line) if '"' in line else line.split()   # "quoted paths" may contain spaces
+    p = line.split()   # paths must not contain spaces: symlink such files into work/
     items.append(dict(nb=float(p[0]), kind=p[1], args=p[2:], title=pend)); pend = None
 
 bi, song_f = float(START_BEAT), 0   # song_f: frames of song consumed so far

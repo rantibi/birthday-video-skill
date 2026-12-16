@@ -35,8 +35,8 @@ The explanations at the right of each example line are for reading only: real li
 0 talk ../raw/party/clip.mp4 61.0 30.0 crop=400,200,1120,630 sub=talk/story.srt label=A_story audio=talk/src.wav
 // comment lines start with //
 ```
-- Paths with spaces: put them in double quotes (`4 vid "../raw/party film/clip.mp4" 12.5`), or symlink the file
-  into `work/` under a short name.
+- Paths must not contain spaces (lines are split on spaces): symlink such a file into `work/` under a short name,
+  e.g. `ln -s "../raw/party film/clip.mp4" party.mp4`.
 - Prepared photos are 2112x1188; `crop=` on `hero` is in fractions of that (x0,y0,x1,y1). For `vid`/`talk`
   clips `crop=x,y,w,h` is in the clip's own pixels: grab a frame (`ffmpeg -ss 90 -i clip.mp4 -frames:v 1 f.jpg`),
   look at it and read the box.

@@ -123,9 +123,15 @@ for tag, idn, p in rows:
     scan = not d or bool(SCAN_PAT.search(os.path.basename(p)))
     rot, face = 0, subject_face(small)
     if scan:
-        for r in (90, 180, 270):
-            f = subject_face(small.rotate(r, expand=True))
-            if f and (face is None or f[0] > face[0] + 0.05 or (R is None and f[2] > face[2] + 0.15)):
+        cand = [(0, face)] + [(r, subject_face(small.rotate(r, expand=True))) for r in (90, 180, 270)]
+        cand = [c for c in cand if c[1]]
+        # a clear match decides by similarity; when every match is weak (a small child, a faded print) or there
+        # is no reference, the most face-like detection decides. Upright stays unless another turn is clearly better.
+        strong = R is not None and any(c[1][0] >= 0.3 for c in cand)
+        idx = 0 if strong else 2
+        if cand:
+            r, f = max(cand, key=lambda c: c[1][idx])
+            if face is None or f[idx] > face[idx] + 0.05:
                 rot, face = r, f
         if rot:
             im = im.rotate(rot, expand=True)
