@@ -21,7 +21,7 @@ PyTorch at all, and the audio-cleaning tools were tested together only on Python
 (DeepFilterNet 0.5.6 is pinned to older releases), so that combination is what requirements/audio-clean.txt pins.
 
 ```bash
-git clone <REPO_URL> ~/projects/birthday-video-skill
+git clone https://github.com/rantibi/birthday-video-skill.git ~/projects/birthday-video-skill
 cd ~/projects/birthday-video-skill
 uv venv -p 3.13 ~/.venvs/bv-face   && uv pip install --python ~/.venvs/bv-face/bin/python  -r requirements/face-render.txt
 uv venv -p 3.13 ~/.venvs/bv-audio  && uv pip install --python ~/.venvs/bv-audio/bin/python -r requirements/audio-analysis.txt
