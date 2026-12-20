@@ -55,6 +55,10 @@ but the tools are part of the workflow for comparing.
 | Amatic SC Bold | handwritten titles, captions, chapter words (Latin + Hebrew) | SIL Open Font License 1.1 (`amaticsc-OFL.txt`) | https://github.com/google/fonts/tree/main/ofl/amaticsc |
 | Varela Round | subtitles and labels (Latin + Hebrew) | SIL Open Font License 1.1 (`varelaround-OFL.txt`), Reserved Font Names "Varela" and "Varela Round" | https://github.com/google/fonts/tree/main/ofl/varelaround |
 
+## Design
+The visual styles (polaroids, handwritten captions, scrapbook pages, light leaks) are inspired by common
+photo-slideshow templates. All graphics are drawn by the scripts here.
+
 ## Made with
 Claude Code (Anthropic) wrote and ran the scripts in conversation with the family, over eleven versions of the film.
 
